@@ -16,6 +16,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/alexistb2904/lepro-ha/issues",
   "loggers": ["lepro_bluetooth"],
-  "requirements": ["lepro-bluetooth==0.1.1"],
-  "version": "0.3.0"
+  "requirements": ["lepro-bluetooth==0.1.2"],
+  "version": "0.4.0"
 }

@@ -121,6 +121,12 @@ async def test_a_single_white_has_no_temperature(hass, strips, monkeypatch):
     assert (points["d2"], points["d3"]) == (protocol.WHITE, 1000)
 
 
+async def test_a_bulb_without_white_only_gets_colors(hass, monkeypatch):
+    monkeypatch.setitem(MODELS, LAMP, 60)
+    await add(hass, LAMP)
+    assert hass.states.get("light.lepro_02").attributes["supported_color_modes"] == ["hs"]
+
+
 async def test_the_segments_of_string_lights_are_bulbs(hass, monkeypatch):
     monkeypatch.setitem(MODELS, SECOND, 55)
     await add(hass, SECOND)

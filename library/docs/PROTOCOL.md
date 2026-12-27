@@ -93,7 +93,7 @@ To write, send a JSON object of data points followed by a zero byte: `{"d1":1,"d
 | `d1` | power, 0 or 1 | confirmed |
 | `d2` | mode: 0 white, 1 one color, 2 scene, 3 music | confirmed |
 | `d3` | level of the white, 10 to 1000 | confirmed |
-| `d4` | temperature of the white, 0 (warm) to 1000 (cold) | confirmed |
+| `d4` | temperature of the white, 0 (warm) to 1000 (cold). The ZB1 answers it too, but its white is always warm | confirmed |
 | `d5` | color of the whole strip as `HHHHSSSSVVVV` in hex. Hue 0 to 359, saturation 0 to 1000, brightness 100 to 1000 | confirmed |
 | `d50` | scene, see below | confirmed |
 | `d52` | brightness of the scene, 100 to 1000 | confirmed |

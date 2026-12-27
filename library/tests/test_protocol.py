@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from lepro_bluetooth import models, protocol
-from lepro_bluetooth.client import Strip, Unreachable, listen, read_state, recognize
+from lepro_bluetooth.client import Found, Strip, Unreachable, listen, read_state, recognize
 from lepro_bluetooth.fake import ADDRESS, FakeStrip
 from lepro_bluetooth.protocol import EFFECTS, Session, check_scene, read_scene, scene
 
@@ -243,3 +243,34 @@ async def test_the_real_packet_size_is_asked_for_when_bleak_has_an_old_one():
 
     async with Strip(ADDRESS, dial, fake.find) as strip:
         assert strip._size == 499
+
+
+def test_each_model_has_its_own_white():
+    whites = {pid: models.white(pid) for pid in (45, 101, 53, 41, 55, 60, 58, 0, 9999)}
+    assert whites == dict.fromkeys((45, 101, 53, 41, 0, 9999), models.ADJUSTABLE) | {55: models.WARM_ONLY, 60: models.NO_WHITE, 58: models.NO_WHITE}
+    assert [models.name_of(pid) for pid in (70, 96, 115, 117)] == ["E1", "EE1", "E1", "EE1"]
+    assert Found(ADDRESS, pid=55).string and not Found(ADDRESS, pid=45).string
+    pids = [pid for table in (models.STRIPS, models.OTHERS) for pids in table.values() for pid in pids]
+    assert len(pids) == len(set(pids)) and models.support(95) == models.REFUSED
+
+
+async def test_a_bulb_gets_one_color_instead_of_a_scene():
+    fake = FakeStrip()
+    async with Strip("AA:BB:CC:DD:EE:02", fake.dial, fake.find) as bulb:
+        assert bulb.count == 1
+        await bulb.show([(0, 0, 128), RED], 0.5, "move")
+        assert fake.got[-1] == {"d1": 1, "d2": protocol.COLOR, "d5": protocol.hsv(BLUE, 0.5)}
+    assert protocol.plain({"d50": scene([RED] * 25), "d52": 500})["d5"] == protocol.hsv(RED, 0.5)
+    with pytest.raises(ValueError):
+        protocol.plain({"d50": "N01:Y25444546405000500000032101;"})
+
+
+async def test_a_string_with_one_white_stays_warm():
+    fake = FakeStrip()
+
+    async def find(address):
+        return replace(await fake.find(address), pid=55)
+
+    async with Strip(ADDRESS, fake.dial, find) as string:
+        await string.white(6500, 0.5)
+        assert (fake.points["d3"], fake.points["d4"]) == (500, 0)

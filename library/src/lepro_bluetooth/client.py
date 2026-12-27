@@ -71,6 +71,19 @@ class Found:
         return models.support(self.pid, self.version)
 
     @property
+    def white(self) -> str:
+        return models.white(self.pid)
+
+    @property
+    def string(self) -> bool:
+        return self.model in models.STRINGS
+
+    @property
+    def plain(self) -> bool:
+        """One color at a time, without scenes or segments."""
+        return self.support == models.LIMITED
+
+    @property
     def refusal(self) -> str:
         return models.refusal(self.pid, self.version)
 
@@ -221,7 +234,7 @@ class Strip:
             self.info = session.info(await self._ask(session.hello(self._size), protocol.HELLO_ANSWER))
             answered = True
             state = await self._read()
-            self.count = min(1000, whole(state.get("d53"))) if whole(state.get("d53")) > 0 else SEGMENTS
+            self.count = 1 if found.plain else min(1000, whole(state.get("d53"))) if whole(state.get("d53")) > 0 else SEGMENTS
         except BROKEN as error:
             await self._drop()
             if isinstance(error, Unreachable):
@@ -302,7 +315,7 @@ class Strip:
                     return payload
 
     async def _read(self) -> dict:
-        keys = protocol.BULB_KEYS if self.found.support == models.LIMITED else protocol.STATE_KEYS
+        keys = protocol.BULB_KEYS if self.found.plain else protocol.STATE_KEYS
         self.raw = self._session.values(await self._ask(self._session.get(keys, self._size), protocol.GET_ANSWER))
         return self.raw
 
@@ -364,6 +377,8 @@ class Strip:
         if not self.connected:
             await self.connect()
         look = protocol.look(protocol.stretch(colors, self.count), effect, speed, reverse)
+        if self.found.plain:
+            look = protocol.plain(look)
         dimmed = protocol.dim(self.shown.level if level is None else level)
         if "d5" in look:
             look["d5"] = f"{look['d5'][:8]}{dimmed:04X}"
@@ -383,5 +398,7 @@ class Strip:
         else:
             await self.write({"d1": 1, **protocol.brightness(mode, level, self.raw)})
 
-    async def white(self, kelvin: int, level: float = 1.0) -> None:
+    async def white(self, kelvin: int = protocol.WARM, level: float = 1.0) -> None:
+        if self.found.white == models.WARM_ONLY:
+            kelvin = protocol.WARM
         await self.write({"d1": 1, "d2": protocol.WHITE, **protocol.brightness(protocol.WHITE, level, {}), "d4": protocol.warmth(kelvin)})

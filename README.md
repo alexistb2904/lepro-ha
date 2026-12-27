@@ -7,7 +7,7 @@
 A Home Assistant integration that controls Lepro LED strips directly over Bluetooth Low Energy. No WLED bridge, no Lepro account, no cloud and no app in between.
 
 > [!IMPORTANT]
-> **Only one model was tested: a Lepro S1-5.** See [Supported models](#supported-models). This project is not made by Lepro and has no link with the company.
+> **Only one model was tested in full: a Lepro S1-5.** A user also tried the ZB1 string lights. See [Supported models](#supported-models). This project is not made by Lepro and has no link with the company.
 
 ## What it does
 
@@ -81,7 +81,7 @@ automation:
 Each segment is a light with its own color and brightness, named `light.…_segment_01` and up. Use them in scenes, scripts and automations like any other light.
 
 - The light of the whole strip stays on top: its brightness dims every segment together, its switch turns everything off and brings the segments back as they were, and choosing a color on it paints them all.
-- On the ZB1 string lights, each segment is a bulb and is named so: `light.…_bulb_01` and up.
+- On string lights (ZB1, E1, EE1, PG1), each segment is a bulb and is named so: `light.…_bulb_01` and up.
 - Changing a segment stops the effect that was running. Start an effect afterwards to move your own colors.
 - Turning on a segment while the strip is off lights only that one.
 - They are listed under **Configuration** on the page of the device. That keeps "turn on the bedroom" from reaching the strip and its 25 segments at once.
@@ -128,10 +128,12 @@ The colors are spread evenly. Give as many as there are LEDs to set each one. `l
 | Model | Product id | State |
 |---|---|---|
 | S1-5 | 45 | **Tested** on a real strip |
-| Other S1, S2, N1, SW1, OE1, PG1, E1, ZB1, WL1, STV1 | 42, 44, 46, 47, 50, 55, 63, 68 to 70, 72 to 75, 88, 96 to 112, 115 to 118 | May work: same protocol, never tried |
-| Bulbs, spots and lamps, such as the B1 | 53 and other ids above 33 | May work: power, brightness, color and color temperature, never tried. No effects, no segments |
+| ZB1 string lights | 55 | **Tried by a user**: color, white and dimming |
+| Other S1, S2, N1, SW1, OE1, PG1, E1, EE1, WL1, STV1 | 42, 44, 46, 47, 50, 63, 68 to 70, 72 to 75, 88, 96 to 112, 115 to 118 | May work: same protocol, never tried |
+| Bulbs, spots and lamps: B1, B2, B3, BC1, BG1, BP1, BR1, BR2, R2, T1, O1 | other ids above 33 | May work: power, brightness, color and color temperature, never tried. No effects, no segments |
+| Bulbs and lamps without white LEDs: F1, F2, SE1, ZC1, TB1, TB2 | 57, 58, 60, 71, 76, 87, 89, 120 to 122 | May work: power, brightness and color, never tried. No effects, no segments |
 | Models with an id of 33 or lower | 1 to 33 | Won't work: Wi-Fi only |
-| Plugs | 77 to 79, 82, 83, 86 | Won't work |
+| Plugs and cameras | 77 to 79, 82, 83, 86, 95, 113, 114, 123 | Won't work |
 
 Home Assistant says so before it adds a model that nobody has tested. The functions offered also depend on what the strip answers. If you try another model, please [open an issue](https://github.com/alexistb2904/lepro-ha/issues) with the diagnostics file of the device (**Download diagnostics**). It holds no Bluetooth address.
 

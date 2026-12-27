@@ -36,7 +36,7 @@ A strip accepts one connection at a time and stops announcing itself while it is
 |---|---|
 | `client` | `scan`, `find`, `recognize`, and `Strip`, which connects, writes, reads and streams |
 | `protocol` | packets, encryption, scenes and effects, without any Bluetooth |
-| `models` | product ids, and which ones are tested, expected to work, limited or refused |
+| `models` | product ids, which ones are tested, expected to work, limited or refused, and the kind of white each one has |
 | `correct` | color profiles, because dim whites turn red on an S1-5 |
 | `fake` | a simulated strip for tests |
 

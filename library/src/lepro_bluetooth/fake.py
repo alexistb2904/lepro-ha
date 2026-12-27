@@ -14,6 +14,7 @@ LIGHTS = (
     Found(ADDRESS, "LP", -48, ADDRESS, 45),
     Found("AA:BB:CC:DD:EE:01", "LP", -61, "AA:BB:CC:DD:EE:01", 101),
     Found("AA:BB:CC:DD:EE:02", "LP", -77, "AA:BB:CC:DD:EE:02", 34),
+    Found("AA:BB:CC:DD:EE:03", "LP", -66, "AA:BB:CC:DD:EE:03", 55),
 )
 
 

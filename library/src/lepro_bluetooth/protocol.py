@@ -348,6 +348,17 @@ def read_hsv(text: object) -> tuple[Color, float]:
     return color, min(1.0, value / 1000)
 
 
+def plain(values: dict) -> dict:
+    """The same look for a light that has no scenes: its first color."""
+    if "d50" not in values:
+        return values
+    colors = read_scene(values["d50"], 1).colors
+    if not colors:
+        raise ValueError("This light plays no scenes, only one color at a time.")
+    kept = {key: value for key, value in values.items() if key not in ("d50", "d52")}
+    return {**kept, "d2": COLOR, "d5": hsv(colors[0], values.get("d52", 1000) / 1000)}
+
+
 def stretch(colors: Sequence[Color], count: int) -> list[Color]:
     return [tuple(colors[i * len(colors) // count]) for i in range(count)]
 

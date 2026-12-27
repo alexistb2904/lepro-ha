@@ -22,7 +22,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util.color import color_hs_to_RGB, color_RGB_to_hs
 from lepro_bluetooth import protocol
-from lepro_bluetooth.models import LIMITED
+from lepro_bluetooth.models import NO_WHITE, WARM_ONLY
 from lepro_bluetooth.protocol import BLACK, Color
 
 from .const import DOMAIN
@@ -33,10 +33,6 @@ PARALLEL_UPDATES = 0
 STILL = "solid"
 WHITE: Color = (255, 255, 255)
 EVERYTHING = frozenset({ATTR_BRIGHTNESS, ATTR_COLOR_TEMP_KELVIN, ATTR_HS_COLOR, ATTR_WHITE, ATTR_EFFECT, "look"})
-# These answer with a temperature (d4) like the others, but their white LEDs have a single one.
-ONE_WHITE = {"ZB1"}
-# On these, a segment is a bulb.
-STRINGS = {"ZB1"}
 # With a single color, these would look like a still strip.
 SEVERAL_COLORS = {"move", "gradient", "circle", "center", "twinkle", "alternate", "flow"}
 
@@ -86,10 +82,12 @@ class LeproLight(CoordinatorEntity[LeproCoordinator], LightEntity):
             sw_version=strip.info.firmware or None,
             hw_version=strip.info.hardware or None,
         )
-        self._white = ColorMode.WHITE if strip.found.model in ONE_WHITE else ColorMode.COLOR_TEMP
+        self._white = ColorMode.WHITE if strip.found.white == WARM_ONLY else ColorMode.COLOR_TEMP
         modes = {mode for key, mode in (("d4", self._white), ("d5", ColorMode.HS)) if key in strip.raw}
+        if strip.found.white == NO_WHITE:
+            modes.discard(self._white)
         self._attr_supported_color_modes = modes or {ColorMode.BRIGHTNESS}
-        if strip.found.support == LIMITED:
+        if strip.found.plain:
             self._attr_translation_key = None
         elif "d50" in strip.raw:
             self._attr_supported_features = LightEntityFeature.EFFECT
@@ -168,7 +166,7 @@ class LeproSegment(CoordinatorEntity[LeproCoordinator], LightEntity):
     def __init__(self, coordinator: LeproCoordinator, segment: int, device: DeviceInfo) -> None:
         super().__init__(coordinator)
         self._segment, self._last = segment, WHITE
-        if coordinator.strip.found.model in STRINGS:
+        if coordinator.strip.found.string:
             self._attr_translation_key = "bulb"
         self._attr_unique_id = f"{coordinator.config_entry.unique_id}_{segment + 1}"
         self._attr_translation_placeholders = {"number": f"{segment + 1:02}"}
