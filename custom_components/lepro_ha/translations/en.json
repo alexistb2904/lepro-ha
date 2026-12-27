@@ -53,6 +53,9 @@
       },
       "segment": {
         "name": "Segment {number}"
+      },
+      "bulb": {
+        "name": "Bulb {number}"
       }
     },
     "switch": {

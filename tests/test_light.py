@@ -2,7 +2,7 @@ import asyncio
 from datetime import timedelta
 
 import pytest
-from conftest import LAMP, SECOND, add
+from conftest import LAMP, MODELS, SECOND, add
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -102,6 +102,30 @@ async def test_a_white_bulb_gets_no_colors(hass, strips):
     strips[LAMP].points["d2"] = protocol.WHITE
     await add(hass, LAMP)
     assert hass.states.get("light.lepro_02").attributes["supported_color_modes"] == ["color_temp"]
+
+
+async def test_a_single_white_has_no_temperature(hass, strips, monkeypatch):
+    monkeypatch.setitem(MODELS, SECOND, 55)
+    points = strips[SECOND].points
+    points.update(d2=protocol.WHITE, d4=0)
+    await add(hass, SECOND)
+    string = "light.lepro_01"
+    state = hass.states.get(string)
+    assert state.attributes["supported_color_modes"] == ["hs", "white"] and "min_color_temp_kelvin" not in state.attributes
+    assert (state.attributes["color_mode"], state.attributes["effect"]) == ("white", "off")
+    assert (await call(hass, "turn_on", entity=string, hs_color=[240, 100])).attributes["color_mode"] == "hs" and points["d2"] == protocol.COLOR
+    state = await call(hass, "turn_on", entity=string, white=128)
+    assert (points["d2"], points["d3"], points["d4"]) == (protocol.WHITE, 502, 0)
+    assert (state.attributes["color_mode"], state.attributes["brightness"]) == ("white", 128)
+    await call(hass, "turn_on", entity=string, brightness=255)
+    assert (points["d2"], points["d3"]) == (protocol.WHITE, 1000)
+
+
+async def test_the_segments_of_string_lights_are_bulbs(hass, monkeypatch):
+    monkeypatch.setitem(MODELS, SECOND, 55)
+    await add(hass, SECOND)
+    assert hass.states.get("light.lepro_01_bulb_01").name == "Lepro 01 Bulb 01"
+    assert hass.states.get("light.lepro_01_segment_01") is None
 
 
 async def test_several_lights_stay_apart(hass, strips):

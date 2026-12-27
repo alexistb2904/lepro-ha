@@ -81,6 +81,7 @@ automation:
 Each segment is a light with its own color and brightness, named `light.…_segment_01` and up. Use them in scenes, scripts and automations like any other light.
 
 - The light of the whole strip stays on top: its brightness dims every segment together, its switch turns everything off and brings the segments back as they were, and choosing a color on it paints them all.
+- On the ZB1 string lights, each segment is a bulb and is named so: `light.…_bulb_01` and up.
 - Changing a segment stops the effect that was running. Start an effect afterwards to move your own colors.
 - Turning on a segment while the strip is off lights only that one.
 - They are listed under **Configuration** on the page of the device. That keeps "turn on the bedroom" from reaching the strip and its 25 segments at once.
@@ -140,6 +141,7 @@ Not tried on real hardware: ESPHome proxies, several strips at once, and a strip
 
 ## Limits
 
+- The white of the ZB1 string lights is always warm, so they get a white mode instead of a color temperature. In an action, use `white: 255`, where the number is the brightness.
 - Colors and effects can't go under 10 % of the brightness. Whites go down to 1 %.
 - Following a screen, music mode and calibrated color profiles are not here. [lepro-wled](https://github.com/alexistb2904/lepro-wled) has them.
 

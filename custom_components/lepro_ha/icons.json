@@ -1,6 +1,6 @@
 {
   "entity": {
-    "light": { "strip": { "default": "mdi:led-strip-variant" }, "segment": { "default": "mdi:led-on" } },
+    "light": { "strip": { "default": "mdi:led-strip-variant" }, "segment": { "default": "mdi:led-on" }, "bulb": { "default": "mdi:lightbulb" } },
     "switch": {
       "connection": { "default": "mdi:bluetooth-connect", "state": { "off": "mdi:bluetooth-off" } },
       "auto_disconnect": { "default": "mdi:timer-off-outline" }

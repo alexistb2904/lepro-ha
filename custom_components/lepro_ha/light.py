@@ -8,6 +8,7 @@ from homeassistant.components.light import (
     ATTR_COLOR_TEMP_KELVIN,
     ATTR_EFFECT,
     ATTR_HS_COLOR,
+    ATTR_WHITE,
     EFFECT_OFF,
     ColorMode,
     LightEntity,
@@ -31,7 +32,11 @@ from .coordinator import LeproConfigEntry, LeproCoordinator
 PARALLEL_UPDATES = 0
 STILL = "solid"
 WHITE: Color = (255, 255, 255)
-EVERYTHING = frozenset({ATTR_BRIGHTNESS, ATTR_COLOR_TEMP_KELVIN, ATTR_HS_COLOR, ATTR_EFFECT, "look"})
+EVERYTHING = frozenset({ATTR_BRIGHTNESS, ATTR_COLOR_TEMP_KELVIN, ATTR_HS_COLOR, ATTR_WHITE, ATTR_EFFECT, "look"})
+# These answer with a temperature (d4) like the others, but their white LEDs have a single one.
+ONE_WHITE = {"ZB1"}
+# On these, a segment is a bulb.
+STRINGS = {"ZB1"}
 # With a single color, these would look like a still strip.
 SEVERAL_COLORS = {"move", "gradient", "circle", "center", "twinkle", "alternate", "flow"}
 
@@ -81,7 +86,8 @@ class LeproLight(CoordinatorEntity[LeproCoordinator], LightEntity):
             sw_version=strip.info.firmware or None,
             hw_version=strip.info.hardware or None,
         )
-        modes = {mode for key, mode in (("d4", ColorMode.COLOR_TEMP), ("d5", ColorMode.HS)) if key in strip.raw}
+        self._white = ColorMode.WHITE if strip.found.model in ONE_WHITE else ColorMode.COLOR_TEMP
+        modes = {mode for key, mode in (("d4", self._white), ("d5", ColorMode.HS)) if key in strip.raw}
         self._attr_supported_color_modes = modes or {ColorMode.BRIGHTNESS}
         if strip.found.support == LIMITED:
             self._attr_translation_key = None
@@ -96,7 +102,7 @@ class LeproLight(CoordinatorEntity[LeproCoordinator], LightEntity):
         self._attr_brightness = max(1, round(state.level * 255))
         self._attr_color_temp_kelvin = state.kelvin or None
         self._attr_hs_color = color_RGB_to_hs(*next(filter(any, state.colors), BLACK)) if state.colors else None
-        wanted = ColorMode.COLOR_TEMP if state.kelvin else ColorMode.HS
+        wanted = self._white if state.kelvin else ColorMode.HS
         self._attr_color_mode = wanted if wanted in modes else next(iter(modes))
         if self._attr_supported_features & LightEntityFeature.EFFECT:
             self._attr_effect = EFFECT_OFF if state.kelvin or state.effect == STILL else state.effect or None
@@ -114,6 +120,8 @@ class LeproLight(CoordinatorEntity[LeproCoordinator], LightEntity):
         level = kwargs[ATTR_BRIGHTNESS] / 255 if ATTR_BRIGHTNESS in kwargs else None
         if ATTR_COLOR_TEMP_KELVIN in kwargs:
             await self.strip.white(kwargs[ATTR_COLOR_TEMP_KELVIN], now.level if level is None else level)
+        elif ATTR_WHITE in kwargs:
+            await self.strip.white(protocol.WARM, kwargs[ATTR_WHITE] / 255)
         elif ATTR_HS_COLOR in kwargs or effect:
             colors = [color_hs_to_RGB(*kwargs[ATTR_HS_COLOR])] if ATTR_HS_COLOR in kwargs else now.colors or [WHITE]
             if effect in SEVERAL_COLORS and len(set(colors)) == 1:
@@ -160,6 +168,8 @@ class LeproSegment(CoordinatorEntity[LeproCoordinator], LightEntity):
     def __init__(self, coordinator: LeproCoordinator, segment: int, device: DeviceInfo) -> None:
         super().__init__(coordinator)
         self._segment, self._last = segment, WHITE
+        if coordinator.strip.found.model in STRINGS:
+            self._attr_translation_key = "bulb"
         self._attr_unique_id = f"{coordinator.config_entry.unique_id}_{segment + 1}"
         self._attr_translation_placeholders = {"number": f"{segment + 1:02}"}
         self._attr_device_info = device
