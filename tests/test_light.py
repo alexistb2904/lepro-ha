@@ -6,6 +6,7 @@ from conftest import LAMP, MODELS, SECOND, add
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt
 from lepro_bluetooth import protocol
@@ -27,6 +28,13 @@ async def call(hass, name, domain="light", entity=LIGHT, **data):
 async def later(hass, seconds=31):
     async_fire_time_changed(hass, dt.utcnow() + timedelta(seconds=seconds))
     await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_device_manufacturer(hass, device_registry):
+    entry = await add(hass)
+    devices = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+    assert len(devices) == 1
+    assert devices[0].manufacturer == "Lepro"
 
 
 async def test_power_brightness_and_colors(hass, strips):

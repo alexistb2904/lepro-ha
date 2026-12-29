@@ -76,7 +76,7 @@ class LeproLight(CoordinatorEntity[LeproCoordinator], LightEntity):
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_BLUETOOTH, strip.address)},
             name=coordinator.config_entry.title,
-            manufacturer="alexistb2904",
+            manufacturer="Lepro",
             model=f"Lepro {strip.found.model}" if strip.found.model else None,
             model_id=str(strip.found.pid) if strip.found.pid else None,
             sw_version=strip.info.firmware or None,
